@@ -1,9 +1,9 @@
 // アプリ本体（このサイトのファイル）だけをキャッシュする。外部 CDN はブラウザーの通常キャッシュに任せる。
-const VERSION = 'vitalroom-web-v1';
+const VERSION = 'vitalroom-web-v2';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png',
   'js/main.js', 'js/nav.js', 'js/ui.js', 'js/config.js', 'js/dsp.js', 'js/session.js', 'js/face.js', 'js/vitals.js',
-  'js/camera.js', 'js/widgets.js', 'js/p2p.js', 'js/interview.js',
+  'js/camera.js', 'js/widgets.js', 'js/p2p.js', 'js/interview.js', 'js/trend.js',
   'js/screens/home.js', 'js/screens/measure.js', 'js/screens/room.js', 'js/screens/ai.js', 'js/screens/history.js',
 ];
 
