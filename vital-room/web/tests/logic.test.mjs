@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { computePulse, hrvFromPulse, butterBandpass, stressScore } from '../js/dsp.js';
 import { VitalSession } from '../js/session.js';
 import { nextQuestion, localFeedback, sequenceRatio } from '../js/interview.js';
+import { measureTrend, trendChange } from '../js/trend.js';
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; }
 function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
@@ -104,4 +105,20 @@ test('sequenceRatio matches difflib on simple strings', () => {
   assert.equal(sequenceRatio('abcd', 'abcd'), 1);
   assert.equal(sequenceRatio('abcd', 'bcde'), 0.75);
   assert.equal(sequenceRatio('', 'abc'), 0);
+});
+
+test('計測の移り変わり: 計測の記録だけを古い順に並べ、最初と最新の差を出す', () => {
+  const hist = [
+    { type: 'measure', at: 300, summary: { bpmAvg: 72, stressAvg: 30, rmssdAvg: 40 } },
+    { type: 'ai', at: 250, transcript: [] },
+    { type: 'measure', at: 200, summary: { bpmAvg: 0 } }, // 取れなかった回は除く
+    { type: 'measure', at: 100, summary: { bpmAvg: 80, stressAvg: null } },
+    { type: 'measure', at: 150, summary: { bpmAvg: 76, stressAvg: 45 } },
+  ];
+  const pts = measureTrend(hist);
+  assert.deepEqual(pts.map((p) => [p.n, p.bpm]), [[1, 80], [2, 76], [3, 72]]);
+  assert.deepEqual(trendChange(pts, 'bpm'), { from: 80, to: 72, diff: -8, fromAt: 100 });
+  assert.deepEqual(trendChange(pts, 'stress'), { from: 45, to: 30, diff: -15, fromAt: 150 }); // 値のない回は飛ばす
+  assert.equal(trendChange(pts.slice(0, 1), 'bpm'), null);
+  assert.deepEqual(measureTrend(null), []);
 });

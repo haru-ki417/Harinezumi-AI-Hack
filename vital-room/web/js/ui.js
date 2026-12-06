@@ -143,7 +143,7 @@ export function download(name, text, type = 'text/plain') {
 
 /**
  * series: [{ points: [[t, v]...], color, label }]
- * opts: { min, max, unit, markers: [[t, label]], tMin, tMax, height }
+ * opts: { min, max, unit, markers: [[t, label]], tMin, tMax, height, xLabels: [左端, 右端], dots }
  */
 export function lineChart(canvas, series, opts = {}) {
   const dpr = window.devicePixelRatio || 1;
@@ -186,9 +186,9 @@ export function lineChart(canvas, series, opts = {}) {
     ctx.fillText(String(Math.round(v)), pad.l - 6, y);
   }
   ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-  ctx.fillText('0:00', pad.l, cssH - 5);
+  ctx.fillText(opts.xLabels?.[0] ?? '0:00', pad.l, cssH - 5);
   ctx.textAlign = 'right';
-  ctx.fillText(fmt.time(tMax - tMin), cssW - pad.r, cssH - 5);
+  ctx.fillText(opts.xLabels?.[1] ?? fmt.time(tMax - tMin), cssW - pad.r, cssH - 5);
 
   for (const [t, label] of opts.markers || []) {
     const x = Math.round(X(t)) + 0.5;
@@ -208,6 +208,10 @@ export function lineChart(canvas, series, opts = {}) {
       prev = t;
     }
     ctx.stroke();
+    if (opts.dots) {
+      ctx.fillStyle = s.color;
+      for (const [t, v] of s.points) { ctx.beginPath(); ctx.arc(X(t), Y(Math.min(vMax, Math.max(vMin, v))), 3, 0, Math.PI * 2); ctx.fill(); }
+    }
   }
 }
 
